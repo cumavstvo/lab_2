@@ -1,143 +1,69 @@
-"""
-Тестирование пароля для формы регистрации Google.
-Запуск: pytest test_password_scenarios.py -v 
-"""
 import pytest
+from math_library import fibonacci, bubble_sort, sieve_of_eratosthenes
+
+#Тесты для функции fibonacci
+class TestFibonacci:
+
+    def test_fibonacci_positive(self):
+        #Тест с корректными положительными входными данными
+        assert fibonacci(0) == []
+        assert fibonacci(1) == [0]
+        assert fibonacci(2) == [0, 1]
+        assert fibonacci(5) == [0, 1, 1, 2, 3]
+        assert fibonacci(10) == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+
+    def test_fibonacci_invalid_type(self):
+        #Тест с неверным типом данных
+        with pytest.raises(TypeError):
+            fibonacci("5")
+        with pytest.raises(TypeError):
+            fibonacci(5.5)
+        with pytest.raises(TypeError):
+            fibonacci([5])
+
+class TestBubbleSort:
+    #Тесты для функции bubble_sort
+
+    def test_bubble_sort_normal(self):
+        #Тест обычной сортировки
+        assert bubble_sort([3, 1, 4, 1, 5]) == [1, 1, 3, 4, 5]
+        assert bubble_sort([5, 4, 3, 2, 1]) == [1, 2, 3, 4, 5]
+        assert bubble_sort([1]) == [1]
+        assert bubble_sort([]) == []
+
+    def test_bubble_sort_invalid_input(self):
+        #Тест с неверными входными данными
+        with pytest.raises(TypeError):
+            bubble_sort("not a list")
+        with pytest.raises(TypeError):
+            bubble_sort(123)
+        with pytest.raises(TypeError):
+            bubble_sort([1, 2, "not a number"])
+
+class TestSieveOfEratosthenes:
+    #Тесты для функции sieve_of_eratosthenes
+
+    def test_sieve_normal(self):
+        #Тест с корректными входными данными
+        assert sieve_of_eratosthenes(2) == [2]
+        assert sieve_of_eratosthenes(10) == [2, 3, 5, 7]
+        assert sieve_of_eratosthenes(20) == [2, 3, 5, 7, 11, 13, 17, 19]
+        assert sieve_of_eratosthenes(30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+
+    def test_sieve_invalid_input(self):
+        #Тест с неверными входными данными
+        with pytest.raises(ValueError):
+            sieve_of_eratosthenes(1)
+        with pytest.raises(ValueError):
+            sieve_of_eratosthenes(0)
+        with pytest.raises(ValueError):
+            sieve_of_eratosthenes(-5)
+        with pytest.raises(TypeError):
+            sieve_of_eratosthenes("10")
+        with pytest.raises(TypeError):
+            sieve_of_eratosthenes(10.5)
 
 
-class PasswordValidator:
-    """Валидатор пароля по правилам Google"""
-
-    @staticmethod
-    def validate_password(password, username=None):
-        """Валидация пароля по критериям Google"""
-        errors = []
-
-        if not password:
-            return False, ["Пароль не может быть пустым"]
-
-        if len(password) < 8:
-            errors.append("Минимум 8 символов")
-
-        if password.lower() in ['password', '12345678', 'qwerty']:
-            errors.append("Слишком простой пароль")
-
-        if username and password.lower() == username.lower():
-            errors.append("Пароль не должен совпадать с логином")
-
-        return len(errors) == 0, errors
-
-    @staticmethod
-    def validate_confirmation(password, confirmation):
-        """Проверка совпадения паролей"""
-        if not confirmation:
-            return False, ["Подтверждение не может быть пустым"]
-        if password != confirmation:
-            return False, ["Пароли не совпадают"]
-        return True, []
-
-
-class TestPasswordScenarios:
-    """Основные сценарии тестирования"""
-
-    def test_valid_password_and_confirmation(self):
-        """Сценарий 1: Валидные данные"""
-        password = "MyStr0ng!Pa$$"
-        confirmation = "MyStr0ng!Pa$$"
-
-        is_valid_pass, pass_errors = PasswordValidator.validate_password(password)
-        is_valid_confirm, confirm_errors = PasswordValidator.validate_confirmation(password, confirmation)
-
-        assert is_valid_pass == True
-        assert is_valid_confirm == True
-
-    def test_invalid_password_valid_confirmation(self):
-        """Сценарий 2: Невалидный пароль"""
-        password = "Short1!"  # 7 символов
-        confirmation = "Short1!"
-
-        is_valid_pass, pass_errors = PasswordValidator.validate_password(password)
-
-        assert is_valid_pass == False
-        assert "8 символов" in pass_errors[0]
-
-    def test_valid_password_invalid_confirmation(self):
-        """Сценарий 3: Несовпадающее подтверждение"""
-        password = "ValidPass123!"
-        confirmation = "WrongPass123!"
-
-        is_valid_confirm, confirm_errors = PasswordValidator.validate_confirmation(password, confirmation)
-
-        assert is_valid_confirm == False
-        assert "не совпадают" in confirm_errors[0]
-
-
-class TestBoundaryValues:
-    """Граничные значения"""
-
-    @pytest.mark.parametrize("password,expected", [
-        ("A1b2c3d!", True),    # 8 символов - валидно
-        ("A1b2c3d", False),    # 7 символов - невалидно
-        ("P"*100, True),       # Длинный пароль - валидно
-    ])
-    def test_password_length(self, password, expected):
-        """Тест границ длины пароля"""
-        is_valid, _ = PasswordValidator.validate_password(password)
-        assert is_valid == expected
-
-    @pytest.mark.parametrize("password,confirmation,expected", [
-        ("MyPass123!", "MyPass123!", True),   # Совпадение
-        ("MyPass123!", "MyPass124!", False),  # Разные пароли
-        ("MyPass123!", "", False),            # Пустое подтверждение
-    ])
-    def test_confirmation_boundaries(self, password, confirmation, expected):
-        """Тест границ подтверждения"""
-        is_valid, _ = PasswordValidator.validate_confirmation(password, confirmation)
-        assert is_valid == expected
-
-
-class TestEquivalenceClasses:
-    """Классы эквивалентности"""
-
-    def test_valid_strong_password(self):
-        """Валидный КЭ: Сложный пароль"""
-        is_valid, errors = PasswordValidator.validate_password("MyStr0ng!Pa$$")
-        assert is_valid == True
-
-    def test_invalid_short_password(self):
-        """Невалидный КЭ: Короткий пароль"""
-        is_valid, errors = PasswordValidator.validate_password("Short1!")
-        assert is_valid == False
-
-    def test_invalid_common_password(self):
-        """Невалидный КЭ: Простой пароль"""
-        is_valid, errors = PasswordValidator.validate_password("password")
-        assert is_valid == False
-
-    def test_invalid_empty_password(self):
-        """Невалидный КЭ: Пустой пароль"""
-        is_valid, errors = PasswordValidator.validate_password("")
-        assert is_valid == False
-
-
-class TestChecklist:
-    """Чек-лист тестирования"""
-
-    def test_strong_password_accepted(self):
-        """Сложный пароль принимается"""
-        result = PasswordValidator.validate_password("MyStr0ng!Pa$$")
-        assert result[0] == True
-
-    def test_short_password_rejected(self):
-        """Короткий пароль отклоняется"""
-        result = PasswordValidator.validate_password("Short1!")
-        assert result[0] == False
-
-    def test_matching_confirmation_accepted(self):
-        """Совпадающее подтверждение принимается"""
-        result = PasswordValidator.validate_confirmation("Pass123!", "Pass123!")
-        assert result[0] == True
-
-
+# Запуск тестов
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
